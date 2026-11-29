@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import FaqList from '../components/FaqList.jsx';
+import ClampText from '../components/ClampText.jsx';
 import { Seo } from '../lib/seo.jsx';
 import { faqJsonLd, graphJsonLd } from '../lib/siteSchema.js';
 import { useContent } from '../hooks/useContent.jsx';
@@ -41,11 +42,13 @@ function DiveCard({ item }) {
   return (
     <article className="dive-offer">
       <Link className="dive-offer-link" to={activityPath(item)}>
-        <img src={image} alt="" loading="lazy" />
-        <div className="dive-offer-body">
+        <div className="dive-offer-img">
+          <img src={image} alt="" loading="lazy" />
           {item.noSwimming && <span className="dive-tag">No swimming needed</span>}
+        </div>
+        <div className="dive-offer-body">
           <h3>{item.title}</h3>
-          <p>{item.excerpt}</p>
+          <ClampText text={item.excerpt} lines={3} />
           <strong>{cardPrice(item)}</strong>
         </div>
       </Link>
@@ -80,7 +83,7 @@ export default function ScubaDiving() {
         path="/scuba-diving"
         jsonLd={graphJsonLd(faqJsonLd(faqs.filter((item) => item.page === 'scuba')))}
       />
-      <PageHero kicker={copy.kicker} title={copy.title} intro={copy.intro} />
+      <PageHero kicker={copy.kicker} title={copy.title} intro={copy.intro} image={copy.heroImage} />
       <section className="section section-dark">
         <div className="container">
           {grouped.map((group) => (

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
+import ClampText from '../components/ClampText.jsx';
 import { Seo } from '../lib/seo.jsx';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
@@ -18,6 +19,7 @@ export default function DiveSites() {
         kicker={copy.kicker}
         title={copy.title}
         intro={copy.intro}
+        image={copy.heroImage}
       />
       <section className="section section-dark">
         <div className="container">
@@ -29,8 +31,8 @@ export default function DiveSites() {
                 </div>
                 <div className="course-body">
                   <h3>{site.title}</h3>
-                  <p>{site.excerpt}</p>
-                  {site.level && <span className="course-price">{site.level}</span>}
+                  <ClampText text={site.excerpt} lines={3} />
+                  <span className="course-price">{site.level || '\u00A0'}</span>
                   <span className="course-cta">{copy.cardCta}</span>
                 </div>
               </Link>

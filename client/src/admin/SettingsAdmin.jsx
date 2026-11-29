@@ -9,6 +9,7 @@ import { AlertCircle, CheckCircle2, ChevronRight, Settings } from '../components
 import { Spinner } from '../components/ui/spinner.jsx';
 import { PAGE_CONTENT, clampPageValues, fieldValue, lines } from '../content/pageCopy.js';
 import ImageField from './ImageField.jsx';
+import VideoField from './VideoField.jsx';
 
 function Field({ label, hint, children }) {
   return (
@@ -31,10 +32,18 @@ const SECTIONS = [
       { name: 'companyName', label: 'Company name' },
       { name: 'tagline', label: 'Tagline' },
       { name: 'phone', label: 'Phone', hint: 'displayed on site' },
-      { name: 'whatsapp', label: 'WhatsApp number', hint: 'digits only, with country code' },
+      { name: 'whatsapp', label: 'WhatsApp number', hint: 'country code + number, e.g. 919876543210. Used by every WhatsApp button and link on the site' },
       { name: 'email', label: 'Contact email' },
       { name: 'location', label: 'Location / address' },
       { name: 'hours', label: 'Opening hours' },
+    ],
+  },
+  {
+    id: 'enquiries',
+    title: 'Enquiry email',
+    hint: 'The inbox that receives website enquiries',
+    fields: [
+      { name: 'enquiryEmail', label: 'Enquiry receiving email', hint: 'every enquiry from Book Now, Contact and Plan Your Dive is emailed here. Kept private, not shown on the site' },
     ],
   },
   {
@@ -322,9 +331,13 @@ export default function SettingsAdmin() {
                 const value = form.pages?.[page.id]?.[field.name] ?? '';
                 return (
                   <Field key={field.name} label={field.label} hint={field.max ? `${String(value).length} / ${field.max}` : field.hint}>
-                    {field.type === 'textarea'
-                      ? <Textarea rows={field.max && field.max <= 200 ? 3 : 6} maxLength={field.max || undefined} value={value} onChange={(event) => setPageField(field.name, event.target.value)} />
-                      : <Input maxLength={field.max || undefined} value={value} onChange={(event) => setPageField(field.name, event.target.value)} />}
+                    {field.type === 'image'
+                      ? <ImageField value={value} label={field.label} onChange={(url) => setPageField(field.name, url)} />
+                      : field.type === 'video'
+                        ? <VideoField value={value} label={field.label} onChange={(url) => setPageField(field.name, url)} />
+                      : field.type === 'textarea'
+                        ? <Textarea rows={field.max && field.max <= 200 ? 3 : 6} maxLength={field.max || undefined} value={value} onChange={(event) => setPageField(field.name, event.target.value)} />
+                        : <Input maxLength={field.max || undefined} value={value} onChange={(event) => setPageField(field.name, event.target.value)} />}
                   </Field>
                 );
               })}
@@ -335,10 +348,12 @@ export default function SettingsAdmin() {
                     These words are used with the snorkelling activities. They are edited here, with scuba diving.
                   </p>
                   {PAGE_CONTENT.find((entry) => entry.id === 'snorkelling').fields.map((field) => (
-                    <Field key={`snorkelling-${field.name}`} label={field.label}>
-                      {field.type === 'textarea'
-                        ? <Textarea rows={6} value={form.pages?.snorkelling?.[field.name] ?? ''} onChange={(event) => setPageField(field.name, event.target.value, 'snorkelling')} />
-                        : <Input value={form.pages?.snorkelling?.[field.name] ?? ''} onChange={(event) => setPageField(field.name, event.target.value, 'snorkelling')} />}
+                    <Field key={`snorkelling-${field.name}`} label={field.label} hint={field.type === 'image' ? field.hint : undefined}>
+                      {field.type === 'image'
+                        ? <ImageField value={form.pages?.snorkelling?.[field.name] ?? ''} label={field.label} onChange={(url) => setPageField(field.name, url, 'snorkelling')} />
+                        : field.type === 'textarea'
+                          ? <Textarea rows={6} value={form.pages?.snorkelling?.[field.name] ?? ''} onChange={(event) => setPageField(field.name, event.target.value, 'snorkelling')} />
+                          : <Input value={form.pages?.snorkelling?.[field.name] ?? ''} onChange={(event) => setPageField(field.name, event.target.value, 'snorkelling')} />}
                     </Field>
                   ))}
                 </>

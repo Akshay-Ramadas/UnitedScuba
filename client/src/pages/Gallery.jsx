@@ -44,7 +44,7 @@ export default function Gallery() {
         kicker={copy.kicker}
         title={copy.title}
         intro={copy.intro}
-        image="/assets/sd5.jpg"
+        image={copy.heroImage}
       />
       <section className="section section-dark gallery-page">
         <div className="container">

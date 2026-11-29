@@ -359,6 +359,9 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
 .page-hero.has-photo h1,
 .page-hero.has-photo .kicker { color: #f6f3ee; }
 .page-hero.has-photo p { color: rgba(246, 243, 238, 0.82); }
+/* The site header is sticky (it already takes its own space above the banner), so a banner that
+   wants less empty space above the title can opt in. Same specificity wins over the responsive overrides. */
+.page-hero.page-hero-compact { padding: clamp(2.25rem, 5vw, 3.5rem) 0 clamp(2rem, 4vw, 3rem); }
 .page-hero .kicker { margin-bottom: 0.8rem; }
 .page-hero h1 {
   font-size: clamp(2.2rem, 5vw, 3.8rem);
@@ -408,7 +411,7 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
 }
 
 /* ─── Why choose ─── */
-.why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: stretch; }
+.why-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 1rem; align-items: stretch; }
 .why-grid > .reveal { height: 100%; display: flex; }
 .why-card {
   width: 100%;
@@ -452,7 +455,7 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
 .activity-col h2 { font-size: clamp(1.7rem, 2.4vw, 2.35rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.75rem; }
 .activity-col > p { color: var(--text-2); margin-bottom: 1rem; max-width: 36rem; }
 .activity-cards { display: grid; gap: 0.65rem; margin-top: 1.25rem; flex: 1; align-content: start; }
-.activity-col-scuba .activity-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.activity-col-scuba .activity-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
 .activity-col-scuba .act-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .act-card {
   display: grid;
@@ -485,22 +488,16 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
 .act-card:hover { border-color: rgba(90, 212, 255, 0.4); background: rgba(90, 212, 255, 0.08); transform: translateY(-2px); }
 .act-card:hover h4 { color: var(--cyan); }
 .act-card h4 { font-size: 1.05rem; font-weight: 500; margin: 0 0 0.25rem; transition: color 0.2s; }
-.act-card p {
-  font-size: 0.88rem;
-  color: var(--text-3);
-  line-height: 1.45;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.activity-col-snorkel .act-card p { -webkit-line-clamp: 4; color: rgba(246, 243, 238, 0.78); }
+.act-card p { font-size: 0.88rem; color: var(--text-3); margin: 0; }
+.activity-col-snorkel .act-card p { color: rgba(246, 243, 238, 0.78); }
 .explore-link { color: var(--cyan); font-weight: 600; font-size: 0.95rem; }
 .explore-link:hover { color: #fff; }
 
 /* ─── Course cards ─── */
-.course-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.course-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 1.5rem; }
+/* The scroll-reveal wrapper is the grid item: let the card fill it so every card is the same height. */
+.course-grid > .reveal { display: flex; min-width: 0; }
+.course-grid > .reveal > .course-card { flex: 1; min-width: 0; }
 .course-card {
   overflow: hidden;
   border-radius: 20px;
@@ -535,7 +532,9 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
 .course-body h3 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
 .course-body p { color: var(--text-2); font-size: 0.9rem; line-height: 1.55; flex: 1; margin: 0 0 0.85rem; }
 .course-price { display: block; color: var(--sand); font-weight: 600; font-size: 0.88rem; margin: 0 0 0.55rem; }
-.course-cta { color: var(--cyan); font-weight: 600; font-size: 0.88rem; }
+.course-cta { color: var(--cyan); font-weight: 600; font-size: 0.88rem; margin-top: auto; }
+.course-body .course-price { margin-top: 0; }
+.tm-card .tm-full { margin: 0 0 0.75rem; font-size: 1.02rem; line-height: 1.6; color: var(--ink); }
 
 /* ─── Guest reel ─── */
 .section-reel {
@@ -617,18 +616,103 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
 .gallery-item-overlay { display: none; }
 
 /* ─── Reviews ─── */
-.reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-.review-card {
-  padding: 1.5rem 1.35rem;
-  border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
-  border: 1px solid rgba(255,255,255,0.08);
+.tm-section { position: relative; overflow: hidden; }
+.tm-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 1.5rem 2.5rem; flex-wrap: wrap; margin-bottom: 2.25rem;
 }
-.review-stars { color: #f5c451; letter-spacing: 0.12em; font-size: 0.85rem; margin-bottom: 0.85rem; }
-.review-quote { font-size: 1.02rem; color: var(--ink); line-height: 1.6; margin-bottom: 1.15rem; font-weight: 400; }
-.review-name { font-weight: 600; font-size: 0.92rem; }
-.review-source { font-size: 0.78rem; color: var(--text-3); margin-top: 0.15rem; }
-.review-accent { display: none; }
+.tm-head .section-head { margin-bottom: 0; }
+.tm-summary {
+  display: flex; align-items: center; gap: 0.95rem;
+  padding: 0.8rem 1.1rem; border-radius: 16px;
+  border: 1px solid rgba(90, 212, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit; text-decoration: none;
+  transition: border-color 0.25s, background 0.25s;
+}
+a.tm-summary:hover { border-color: rgba(90, 212, 255, 0.45); background: rgba(90, 212, 255, 0.07); }
+.tm-score { font-family: var(--font-h); font-size: 2.3rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
+.tm-summary-meta { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.8rem; color: var(--text-2); }
+.tm-stars { color: #f5c451; letter-spacing: 0.14em; font-size: 0.95rem; line-height: 1; }
+
+.tm-stage { position: relative; }
+.tm-track {
+  --tm-gap: 1.25rem;
+  display: flex; gap: var(--tm-gap);
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  scrollbar-width: none; -ms-overflow-style: none;
+  padding: 0.4rem 0 0.6rem;
+}
+.tm-track::-webkit-scrollbar { display: none; }
+
+/* Every testimonial card is exactly the same size, however long the quote is. */
+.tm-card {
+  position: relative; scroll-snap-align: start;
+  flex: 0 0 calc((100% - 2 * var(--tm-gap)) / 3);
+  min-width: 0; box-sizing: border-box;
+  display: flex; flex-direction: column;
+  padding: 1.7rem 1.5rem 1.35rem;
+  border-radius: 22px; overflow: hidden;
+  border: 1px solid rgba(90, 212, 255, 0.16);
+  background:
+    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(90, 212, 255, 0.1), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  transition: border-color 0.3s, transform 0.3s var(--ease), box-shadow 0.3s;
+}
+.tm-card:hover {
+  border-color: rgba(90, 212, 255, 0.4); transform: translateY(-4px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
+}
+.tm-mark {
+  position: absolute; top: 0.2rem; right: 1.1rem;
+  font-family: Georgia, 'Times New Roman', serif; font-size: 6.5rem; line-height: 1;
+  color: var(--cyan); opacity: 0.16; pointer-events: none; user-select: none;
+}
+.tm-card .tm-stars { margin-bottom: 1rem; }
+.tm-card .clamp-text.clamp-text { font-size: 1.02rem; line-height: 1.6; min-height: calc(var(--lines, 6) * 1.6em); color: var(--ink); }
+.tm-card .see-more-slot { margin-bottom: 0; }
+.tm-author {
+  display: flex; align-items: center; gap: 0.8rem;
+  margin-top: auto; padding-top: 1.1rem; border-top: 1px solid var(--line-2);
+}
+.tm-avatar {
+  flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--font-h); font-weight: 600; font-size: 1.05rem;
+  color: #06202a; background: var(--accent-g);
+}
+.tm-who { min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.tm-who strong { font-size: 0.95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-who span { font-size: 0.78rem; color: var(--text-3); }
+
+.tm-nav { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; margin-top: 1.35rem; }
+.tm-btn {
+  width: 2.8rem; height: 2.8rem; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; font-size: 1.15rem; line-height: 1;
+  color: var(--ink); background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(90, 212, 255, 0.25);
+  transition: border-color 0.2s, background 0.2s, opacity 0.2s;
+}
+.tm-btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(90, 212, 255, 0.12); }
+.tm-btn:disabled { opacity: 0.3; cursor: default; }
+
+/* ─── Uniform card text: clamp + "See more" ─── */
+.clamp-text.clamp-text {
+  display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines, 3); line-clamp: var(--lines, 3);
+  overflow: hidden; overflow-wrap: anywhere;
+  flex: none; margin: 0; line-height: 1.55;
+  min-height: calc(var(--lines, 3) * 1.55em);
+}
+.see-more-slot { display: block; min-height: 1.4rem; margin: 0.35rem 0 0.6rem; font-size: 0.85rem; line-height: 1.4rem; }
+.see-more { color: var(--cyan); font-weight: 600; font-size: 0.85rem; text-decoration: none; }
+a.see-more:hover { color: #fff; text-decoration: underline; }
+/* Card titles: two lines at most, always the same room. */
+.course-body h3, .card-body h3, .dive-offer h3, .act-card h4 {
+  display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  line-height: 1.3; min-height: 2.6em; overflow-wrap: anywhere;
+}
 
 /* ─── FAQ ─── */
 .faq-list { display: flex; flex-direction: column; gap: 0.65rem; }
@@ -970,7 +1054,7 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
 .card-link { color: var(--sand); font-weight: 500; font-size: 0.88rem; }
 
 /* ─── Grid aliases ─── */
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 1.25rem; }
 
 .dive-group { margin-bottom: 3rem; }
 .dive-group h2 { font-size: 1.7rem; font-weight: 500; letter-spacing: -0.03em; margin: 0 0 0.4rem; }
@@ -1001,7 +1085,10 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
 .dive-offer-body { display: flex; flex-direction: column; gap: 0.55rem; padding: 1rem 1.05rem 0.4rem; flex: 1; }
 .dive-offer h3 { margin: 0; font-size: 1.12rem; font-weight: 600; letter-spacing: -0.02em; }
 .dive-offer p { margin: 0; color: var(--text-2); font-size: 0.92rem; flex: 1; }
-.dive-offer strong { color: var(--sand); font-size: 1.05rem; }
+.dive-offer strong { color: var(--sand); font-size: 1.05rem; margin-top: auto; }
+.dive-offer-img { position: relative; flex: none; }
+.dive-offer-img .dive-tag { position: absolute; top: 0.7rem; left: 0.7rem; }
+.dive-offer-body .see-more-slot { margin: 0; }
 .dive-offer .btn { margin: 0.7rem 1.05rem 1.1rem; align-self: flex-start; }
 .dive-tag {
   align-self: flex-start; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em;
@@ -1180,7 +1267,7 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
   .why-grid,
   .course-grid,
   .blog-grid,
-  .reviews-grid   { grid-template-columns: repeat(2, 1fr); }
+  .tm-card { flex-basis: calc((100% - var(--tm-gap)) / 2); }
   .why-card, .why-card:nth-child(2n), .why-card:nth-child(3n) { border: 1px solid rgba(90, 212, 255, 0.16); padding: 1.35rem; }
   /* 2-col → 1-col */
   .activity-split,
@@ -1215,8 +1302,9 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
   .why-grid,
   .course-grid,
   .blog-grid,
-  .reviews-grid,
   .grid-3       { grid-template-columns: 1fr; }
+  .tm-card { flex-basis: 86%; }
+  .tm-head { align-items: flex-start; }
   .why-card { border: 1px solid rgba(90, 212, 255, 0.16); padding: 1.25rem; }
   .footer-grid  { grid-template-columns: 1fr; }
   .footer-band  { flex-direction: column; align-items: flex-start; }
@@ -1265,7 +1353,7 @@ input, select, textarea { font-size: max(16px, 0.9rem); }
   /* Why cards */
   .why-card    { padding: 1.25rem; }
   /* Review */
-  .review-card { padding: 1.4rem; }
+  .tm-card { padding: 1.4rem 1.2rem 1.2rem; }
   /* Course photo. The PADI mark is a nested image and keeps its own size. */
   .course-img-wrap > img { height: 160px; }
   /* Form */
@@ -1342,7 +1430,8 @@ html[data-theme="light"] .stat-num {
 }
 html[data-theme="light"] .why-card,
 html[data-theme="light"] .course-card,
-html[data-theme="light"] .review-card,
+html[data-theme="light"] .tm-card,
+html[data-theme="light"] .tm-summary,
 html[data-theme="light"] .blog-card,
 html[data-theme="light"] .card,
 html[data-theme="light"] .act-card,

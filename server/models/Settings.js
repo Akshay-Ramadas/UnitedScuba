@@ -8,6 +8,8 @@ const settingsSchema = new mongoose.Schema(
     phone: { type: String, default: '' },
     whatsapp: { type: String, default: '' },
     email: { type: String, default: '' },
+    /* Private inbox that receives website enquiries (never sent to the public site) */
+    enquiryEmail: { type: String, default: '' },
     location: { type: String, default: 'Andaman Islands, India' },
     mapsUrl: { type: String, default: '' },
     mapsEmbed: { type: String, default: '' },

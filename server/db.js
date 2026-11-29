@@ -19,6 +19,8 @@ import {
   defaultDiveSites,
 } from './data/defaults.js';
 
+import { buildSeoDescription } from './services/seoText.js';
+
 export let mongoReady = false;
 
 export async function connectDb() {
@@ -69,7 +71,46 @@ export async function seedIfEmpty() {
   }
   await migrateCoursePlans();
   await migrateDiveGroups();
+  await syncDiveSiteSeo();
   console.log('[db] Seed check complete');
+}
+
+/* Dive sites have no SEO fields in the admin form, so keep them in step with Name / Short line.
+   Fixes records saved before this rule existed (e.g. Aquarium still naming Elephant Beach). */
+async function syncDiveSiteSeo() {
+  /* Aquarium: the old Elephant Beach wording must go. If the Short line still has it, replace it
+     with the requested sentence so the SEO text derived below is correct too. */
+  const aquarium = await DiveSite.findOne({ slug: 'aquarium' });
+  if (aquarium && /elephant beach/i.test(`${aquarium.excerpt || ''} ${aquarium.seoDescription || ''}`)) {
+    if (/elephant beach/i.test(aquarium.excerpt || '') || !String(aquarium.excerpt || '').trim()) {
+      aquarium.excerpt = 'A busy, colourful reef off Havelock, packed with reef fish.';
+      await aquarium.save();
+    }
+  }
+
+  const sites = await DiveSite.find();
+  for (const site of sites) {
+    const excerpt = String(site.excerpt || '').trim();
+    const seoDescription = excerpt ? buildSeoDescription(excerpt) : site.seoDescription;
+    const seoTitle = site.title ? `${site.title.trim()} | United Scuba` : site.seoTitle;
+    if (site.seoDescription === seoDescription && site.seoTitle === seoTitle) continue;
+    site.seoDescription = seoDescription;
+    site.seoTitle = seoTitle;
+    await site.save();
+  }
+
+  /* Courses and activities: SEO description follows the Short description (SEO titles are kept). */
+  for (const Model of [Course, Activity]) {
+    const items = await Model.find();
+    for (const item of items) {
+      const excerpt = String(item.excerpt || '').trim();
+      if (!excerpt) continue;
+      const seoDescription = buildSeoDescription(excerpt);
+      if (item.seoDescription === seoDescription) continue;
+      item.seoDescription = seoDescription;
+      await item.save();
+    }
+  }
 }
 
 const DIVE_GROUPS = [

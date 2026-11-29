@@ -1,3 +1,4 @@
+import PageHero from '../components/PageHero.jsx';
 import { Seo } from '../lib/seo.jsx';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
@@ -74,13 +75,7 @@ export default function Contact() {
       />
 
       {/* ── Hero ── */}
-      <section className="page-hero">
-        <div className="container">
-          <p className="kicker">{copy.kicker}</p>
-          <h1>{copy.title}</h1>
-          <p>{copy.intro}</p>
-        </div>
-      </section>
+      <PageHero kicker={copy.kicker} title={copy.title} intro={copy.intro} image={copy.heroImage} compact />
 
       {/* ── Quick contact strip ── */}
       <div className="contact-strip">

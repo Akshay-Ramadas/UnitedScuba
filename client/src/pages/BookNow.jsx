@@ -19,7 +19,7 @@ export default function BookNow() {
         kicker={copy.kicker}
         title={copy.title}
         intro={copy.intro}
-        image="/assets/sd7.jpg"
+        image={copy.heroImage}
       />
       <section className="section section-dark">
         <div className="container book-layout">

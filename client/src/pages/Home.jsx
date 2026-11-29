@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import HeroDescent from '../features/hero/HeroDescent.jsx';
 import CtaBanner from '../components/CtaBanner.jsx';
 import FaqList from '../components/FaqList.jsx';
+import ClampText from '../components/ClampText.jsx';
 import { Seo } from '../lib/seo.jsx';
 import { businessJsonLd, faqJsonLd, graphJsonLd } from '../lib/siteSchema.js';
 import { useContent } from '../hooks/useContent.jsx';
@@ -39,6 +40,107 @@ function Reveal({ children, className = '', delay = 0 }) {
     >
       {children}
     </div>
+  );
+}
+
+function Stars({ value }) {
+  const full = Math.max(0, Math.min(5, Math.round(Number(value) || 5)));
+  return (
+    <span className="tm-stars" role="img" aria-label={`${full} out of 5 stars`}>
+      {'★'.repeat(full)}{'☆'.repeat(5 - full)}
+    </span>
+  );
+}
+
+function Testimonials({ kicker, title, reviews, settings }) {
+  const trackRef = useRef(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const reviewUrl = settings.googleMapsReviewUrl || settings.mapsUrl || '';
+  const rating = Number(settings.googleRating) || 0;
+  const count = Number(settings.googleReviewCount) || 0;
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    const update = () => setEdge({
+      start: track.scrollLeft <= 2,
+      end: track.scrollLeft + track.clientWidth >= track.scrollWidth - 2,
+    });
+    update();
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      track.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [reviews.length]);
+
+  const move = (dir) => {
+    const track = trackRef.current;
+    const card = track?.querySelector('.tm-card');
+    if (!track || !card) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.scrollBy({ left: dir * (card.offsetWidth + gap), behavior: 'smooth' });
+  };
+
+  if (!reviews.length) return null;
+
+  const summary = rating > 0 && (
+    <>
+      <span className="tm-score">{rating.toFixed(1)}</span>
+      <span className="tm-summary-meta">
+        <Stars value={rating} />
+        <span>{count > 0 ? `${count.toLocaleString()} Google reviews` : 'Google reviews'}</span>
+      </span>
+    </>
+  );
+
+  return (
+    <section className="section section-dark tm-section">
+      <div className="container">
+        <Reveal>
+          <div className="tm-head">
+            <div className="section-head">
+              <span className="kicker">{kicker}</span>
+              <h2 className="section-title">{title}</h2>
+            </div>
+            {summary && (reviewUrl
+              ? <a className="tm-summary" href={reviewUrl} target="_blank" rel="noreferrer">{summary}</a>
+              : <div className="tm-summary">{summary}</div>)}
+          </div>
+        </Reveal>
+        <Reveal>
+          <div className="tm-stage">
+            <div className="tm-track" ref={trackRef}>
+              {reviews.map((r) => (
+                <article className="tm-card" key={r._id || r.name + r.quote}>
+                  <span className="tm-mark" aria-hidden="true">“</span>
+                  <Stars value={r.rating} />
+                  {reviewUrl ? (
+                    <ClampText text={r.quote} lines={6} href={reviewUrl} label="Read full review" />
+                  ) : (
+                    <p className="tm-full">{r.quote}</p>
+                  )}
+                  <footer className="tm-author">
+                    <span className="tm-avatar" aria-hidden="true">{(r.name || '?').trim().charAt(0).toUpperCase()}</span>
+                    <span className="tm-who">
+                      <strong>{r.name}</strong>
+                      <span>{r.source || 'Guest'}</span>
+                    </span>
+                  </footer>
+                </article>
+              ))}
+            </div>
+            {reviews.length > 1 && (
+              <div className="tm-nav">
+                <button type="button" className="tm-btn" aria-label="Previous reviews" disabled={edge.start} onClick={() => move(-1)}>←</button>
+                <button type="button" className="tm-btn" aria-label="Next reviews" disabled={edge.end} onClick={() => move(1)}>→</button>
+              </div>
+            )}
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }
 
@@ -191,7 +293,7 @@ export default function Home() {
                       <span className="act-index">{String(i + 1).padStart(2, '0')}</span>
                       <div>
                         <h4>{a.title}</h4>
-                        <p>{a.excerpt}</p>
+                        <ClampText text={a.excerpt} lines={2} />
                       </div>
                     </Link>
                   ))}
@@ -209,7 +311,7 @@ export default function Home() {
                     <Link to={`/snorkelling/${a.slug}`} className="act-card" key={a.slug}>
                       <div>
                         <h4>{a.title}</h4>
-                        <p>{a.excerpt}</p>
+                        <ClampText text={a.excerpt} lines={4} />
                       </div>
                     </Link>
                   ))}
@@ -240,7 +342,7 @@ export default function Home() {
                   </div>
                   <div className="course-body">
                     <h3>{c.title}</h3>
-                    <p>{c.excerpt}</p>
+                    <ClampText text={c.excerpt} lines={3} />
                     <span className="course-cta">Course details</span>
                   </div>
                 </Link>
@@ -291,28 +393,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-dark">
-        <div className="container">
-          <Reveal>
-            <div className="section-head">
-              <span className="kicker">{home.reviewsKicker}</span>
-              <h2 className="section-title">{home.reviewsTitle}</h2>
-            </div>
-          </Reveal>
-          <div className="reviews-grid">
-            {reviews.map((r, i) => (
-              <Reveal key={r.name} delay={i * 0.08}>
-                <article className="review-card">
-                  <div className="review-stars">{'★'.repeat(r.rating || 5)}{'☆'.repeat(Math.max(0, 5 - (r.rating || 5)))}</div>
-                  <p className="review-quote">{r.quote}</p>
-                  <div className="review-name">{r.name}</div>
-                  <div className="review-source">{r.source || 'Guest'}</div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Testimonials
+        kicker={home.reviewsKicker}
+        title={home.reviewsTitle}
+        reviews={reviews}
+        settings={settings}
+      />
 
       <section className="section section-alt">
         <div className="container">

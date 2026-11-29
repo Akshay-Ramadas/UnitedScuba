@@ -13,6 +13,7 @@ import { mongoReady } from '../db.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { destroyImage, signUpload } from '../services/cloudinary.js';
+import { buildSeoDescription } from '../services/seoText.js';
 import { loginAdmin } from '../services/session.js';
 import sanitizeHtml from 'sanitize-html';
 
@@ -135,7 +136,8 @@ function crud(path, Model, transform, hooks = {}) {
   adminRouter.put(`${path}/:id`, async (req, res, next) => {
     try {
       if (!requireDb(res)) return;
-      const body = transform ? transform(req.body) : req.body;
+      let body = transform ? transform(req.body) : req.body;
+      if (hooks.beforeUpdate) body = await hooks.beforeUpdate(body, req.params.id);
       const item = await Model.findByIdAndUpdate(req.params.id, body, { new: true, runValidators: true });
       if (!item) return res.status(404).json({ error: 'Not found' });
       res.json(item);
@@ -175,13 +177,36 @@ const autoFields = (body) => {
   const b = { ...body };
   if (!b.slug && b.title) b.slug = slugify(b.title);
   if (!b.seoTitle) b.seoTitle = (b.title ? `${b.title} | United Scuba` : '');
-  if (!b.seoDescription && b.excerpt) b.seoDescription = b.excerpt.slice(0, 160).trim();
+  /* Courses, activities and dive sites have no SEO field in their forms,
+     so the SEO description always follows the Short description. */
+  if (typeof b.excerpt === 'string' && b.excerpt.trim()) b.seoDescription = buildSeoDescription(b.excerpt);
   return b;
 };
 
-crud('/courses',    Course,   autoFields);
-crud('/activities', Activity, autoFields);
-crud('/dive-sites', DiveSite, autoFields);
+/* Courses and activities: when the title changes, regenerate the SEO title.
+   Unchanged titles keep their hand-written, keyword-rich SEO title.
+   (The SEO description is handled in autoFields and always follows the Short description.) */
+const refreshSeoOnChange = (Model) => async (body, id) => {
+  const existing = await Model.findById(id).select('title excerpt').lean();
+  if (!existing) return body;
+  const next = { ...body };
+  const title = typeof next.title === 'string' ? next.title.trim() : '';
+  if (title && title !== String(existing.title || '').trim()) {
+    next.seoTitle = `${title} | United Scuba`;
+  }
+  return next;
+};
+
+crud('/courses',    Course,   autoFields, { beforeUpdate: refreshSeoOnChange(Course) });
+crud('/activities', Activity, autoFields, { beforeUpdate: refreshSeoOnChange(Activity) });
+/* The dive site form has no SEO fields, so they always follow the Name and Short line.
+   (autoFields alone only fills them when empty, which left stale text after edits.) */
+const diveSiteFields = (body) => {
+  const b = autoFields(body);
+  if (b.title) b.seoTitle = `${String(b.title).trim()} | United Scuba`;
+  return b;
+};
+crud('/dive-sites', DiveSite, diveSiteFields);
 crud('/gallery', GalleryItem, null, {
   beforeCreate: async (body) => {
     const order = Number(body.sortOrder);
@@ -215,6 +240,12 @@ adminRouter.put('/settings', async (req, res, next) => {
     const body = withHtml(['about', 'story', 'certifications', 'safety', 'equipment', 'privacy', 'terms', 'cancellation'])(
       req.body
     );
+    if (typeof body.enquiryEmail === 'string') {
+      body.enquiryEmail = body.enquiryEmail.trim();
+      if (body.enquiryEmail && !z.string().email().safeParse(body.enquiryEmail).success) {
+        return res.status(400).json({ error: 'Enter a valid enquiry email address' });
+      }
+    }
     const item = await Settings.findOneAndUpdate({ key: 'site' }, { ...body, key: 'site' }, { new: true, upsert: true });
     res.json(item);
   } catch (err) {

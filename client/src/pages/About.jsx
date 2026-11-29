@@ -26,7 +26,7 @@ export default function About() {
         description="United Scuba Dive Centre, established in 2018 in Swaraj Dweep (Havelock Island), Andaman & Nicobar Islands."
         path="/about"
       />
-      <PageHero kicker={copy.kicker} title={copy.title} intro={copy.intro} image="/assets/sd4.jpg" />
+      <PageHero kicker={copy.kicker} title={copy.title} intro={copy.intro} image={copy.heroImage} />
       <section className="section section-dark">
         <div className="container">
           <div className="prose" style={{ margin: '0 auto' }}>

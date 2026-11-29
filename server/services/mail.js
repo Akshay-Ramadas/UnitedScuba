@@ -1,4 +1,6 @@
 import Mailjet from 'node-mailjet';
+import { Settings } from '../models/Settings.js';
+import { mongoReady } from '../db.js';
 
 function client() {
   const key = process.env.MAILJET_API_KEY;
@@ -74,8 +76,22 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;');
 }
 
+/* Admin-set enquiry inbox first, then the BUSINESS_EMAIL env var as a fallback. */
+async function enquiryRecipient() {
+  if (mongoReady) {
+    try {
+      const settings = await Settings.findOne({ key: 'site' }).select('enquiryEmail').lean();
+      const configured = settings?.enquiryEmail?.trim();
+      if (configured) return configured;
+    } catch (err) {
+      console.error('[mail] Could not read enquiry email setting:', err?.message || err);
+    }
+  }
+  return process.env.BUSINESS_EMAIL;
+}
+
 export async function sendBusinessNotification(enquiry) {
-  const to = process.env.BUSINESS_EMAIL;
+  const to = await enquiryRecipient();
   return send({
     to,
     subject: `New United Scuba enquiry — ${enquiry.name}`,

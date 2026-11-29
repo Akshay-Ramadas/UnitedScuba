@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import CtaBanner from '../components/CtaBanner.jsx';
 import FaqList from '../components/FaqList.jsx';
+import ClampText from '../components/ClampText.jsx';
 import { Seo } from '../lib/seo.jsx';
 import { faqJsonLd, graphJsonLd } from '../lib/siteSchema.js';
 import { useContent } from '../hooks/useContent.jsx';
@@ -35,8 +36,8 @@ function CourseGroup({ title, items }) {
               </div>
               <div className="course-body">
                 <h3>{c.title}</h3>
-                <p>{c.excerpt}</p>
-                {c.price && <span className="course-price">{c.price}</span>}
+                <ClampText text={c.excerpt} lines={3} />
+                <span className="course-price">{c.price || '\u00A0'}</span>
                 <span className="course-cta">Course details →</span>
               </div>
             </Link>
@@ -62,6 +63,7 @@ export default function Courses() {
         kicker={copy.kicker}
         title={copy.title}
         intro={copy.intro}
+        image={copy.heroImage}
       />
       <section className="section section-dark">
         <div className="container">

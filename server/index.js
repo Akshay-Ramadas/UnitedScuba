@@ -56,6 +56,7 @@ app.use(
           'https://api.cloudinary.com',
         ],
         imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://www.google-analytics.com'],
+        mediaSrc: ["'self'", 'blob:', 'https://res.cloudinary.com'],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
         frameSrc: ["'self'", 'https://www.google.com', 'https://maps.google.com'],

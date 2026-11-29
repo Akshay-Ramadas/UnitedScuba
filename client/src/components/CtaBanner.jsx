@@ -9,7 +9,7 @@ export default function CtaBanner({
   to = '/book-now',
 }) {
   const { settings } = useContent();
-  const wa = settings.whatsapp || import.meta.env.VITE_WHATSAPP_NUMBER;
+  const wa = settings.whatsapp;
   return (
     <div className={`cta-banner${compact ? ' compact' : ''}`}>
       <div>

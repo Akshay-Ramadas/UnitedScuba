@@ -17,7 +17,7 @@ export default function Legal({ type }) {
   return (
     <>
       <Seo title={`${copy.title} | United Scuba`} description={desc} path={path} />
-      <PageHero kicker="Legal" title={copy.title} />
+      <PageHero kicker="Legal" title={copy.title} image={copy.heroImage} />
       <section className="section">
         <div className="container prose">
           {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}

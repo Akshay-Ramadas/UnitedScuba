@@ -68,8 +68,9 @@ publicRouter.get('/content', async (_req, res, next) => {
       DiveSite.find({ published: true }).sort({ sortOrder: 1, title: 1 }).lean(),
     ]);
 
+    const { enquiryEmail: _private, ...publicSettings } = settings || fallbackContent().settings;
     res.json({
-      settings: settings || fallbackContent().settings,
+      settings: publicSettings,
       courses,
       activities,
       faqs,

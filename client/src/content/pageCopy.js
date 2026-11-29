@@ -40,7 +40,7 @@ export const PAGE_CONTENT = [
       { name: 'reelTitle', label: 'Reel heading', default: 'Feel the peak thrill of the Andaman.' },
       { name: 'reelText', label: 'Reel caption', type: 'textarea', default: 'Step off the boat. Your heart races. Clear water and a living reef rush in around you.' },
       { name: 'reelDesc', label: 'Reel description', type: 'textarea', default: 'United Scuba satisfies each guest with the Andaman itself: clear water, living reefs, and a dive suited to the person in our care. A clear briefing, correctly fitted equipment, and close supervision in the water ensure every guest experiences these islands safely and leaves fully satisfied.' },
-      { name: 'reelVideo', label: 'Reel video URL', hint: 'Direct MP4 link or a file in the site, such as /assets/scubavideo.mp4.', default: '/assets/scubavideo.mp4' },
+      { name: 'reelVideo', label: 'Reel video', type: 'video', hint: 'Upload an MP4 or WebM (up to 100 MB), or paste a link. Clear it to hide the reel section.', default: '/assets/scubavideo.mp4' },
       { name: 'galleryKicker', label: 'Gallery label', default: 'On the water' },
       { name: 'galleryTitle', label: 'Gallery heading', default: 'The boat, the reef, the light.' },
       { name: 'galleryLead', label: 'Gallery text', type: 'textarea', default: 'Photographs from Havelock. The same water the courses and fun dives use.' },
@@ -227,6 +227,37 @@ export const PAGE_CONTENT = [
   },
 ];
 
+/* Every page with a title banner gets a "Header background image" option in Admin → Settings → Page content.
+   The values below are only the starting photos, shown until the admin picks or clears one.
+   Empty means the plain blue header. */
+const HERO_IMAGE_DEFAULTS = {
+  scuba: '/assets/sd2.jpg',
+  snorkelling: '/assets/sd3.jpg',
+  courses: '/assets/sd1.jpg',
+  'dive-sites': '/assets/sd3.jpg',
+  about: '/assets/sd4.jpg',
+  gallery: '/assets/sd5.jpg',
+  blog: '/assets/sd1.jpg',
+  contact: '/assets/sd2.jpg',
+  book: '/assets/sd7.jpg',
+  privacy: '',
+  terms: '',
+  cancellation: '',
+};
+
+for (const page of PAGE_CONTENT) {
+  if (!(page.id in HERO_IMAGE_DEFAULTS)) continue;
+  const after = page.fields.findIndex((field) => field.name === 'intro');
+  const index = after >= 0 ? after + 1 : page.fields.findIndex((field) => field.name === 'title') + 1;
+  page.fields.splice(index, 0, {
+    name: 'heroImage',
+    label: 'Header background image',
+    type: 'image',
+    hint: 'photo behind the page title. Leave empty for the plain blue header',
+    default: HERO_IMAGE_DEFAULTS[page.id],
+  });
+}
+
 function legacyValue(settings, key) {
   const value = settings?.[key];
   if (Array.isArray(value)) return value.join('\n');
@@ -241,7 +272,8 @@ function limited(field, value) {
 
 export function fieldValue(settings, pageId, field) {
   const saved = settings?.pages?.[pageId]?.[field.name];
-  if (saved != null && String(saved).trim() !== '') return limited(field, saved);
+  // An image can be cleared on purpose, so an empty saved value must not fall back to the default.
+  if (saved != null && (field.type === 'image' || String(saved).trim() !== '')) return limited(field, saved);
   if (field.legacy) {
     const legacy = legacyValue(settings, field.legacy);
     if (legacy.trim()) return limited(field, legacy);

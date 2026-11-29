@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import CtaBanner from '../components/CtaBanner.jsx';
+import ClampText from '../components/ClampText.jsx';
 import FaqList from '../components/FaqList.jsx';
 import { Seo } from '../lib/seo.jsx';
 import { faqJsonLd, graphJsonLd } from '../lib/siteSchema.js';
@@ -19,14 +20,14 @@ export default function Snorkelling() {
         path="/snorkelling"
         jsonLd={graphJsonLd(faqJsonLd(faqs.filter((item) => item.page === 'snorkelling')))}
       />
-      <PageHero kicker={copy.kicker} title={copy.title} intro={copy.intro} />
+      <PageHero kicker={copy.kicker} title={copy.title} intro={copy.intro} image={copy.heroImage} />
       <section className="section section-dark">
         <div className="container">
           <div className="grid-3">
             {items.map((a) => (
               <Link className="card" to={`/snorkelling/${a.slug}`} key={a.slug}>
                 <img src={a.heroImage || '/frames/frame_0030.jpg'} alt="" loading="lazy" />
-                <div className="card-body"><h3>{a.title}</h3><p>{a.excerpt}</p></div>
+                <div className="card-body"><h3>{a.title}</h3><ClampText text={a.excerpt} lines={3} /></div>
               </Link>
             ))}
           </div>

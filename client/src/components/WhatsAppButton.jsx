@@ -3,7 +3,7 @@ import { waLink } from '../lib/api.js';
 
 export default function WhatsAppButton() {
   const { settings } = useContent();
-  const number = settings.whatsapp || import.meta.env.VITE_WHATSAPP_NUMBER;
+  const number = settings.whatsapp;
   if (!number) return null;
   return (
     <a

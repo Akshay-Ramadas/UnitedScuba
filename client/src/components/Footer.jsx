@@ -13,7 +13,7 @@ function SocialLink({ href, label, children }) {
 
 export default function Footer() {
   const { settings } = useContent();
-  const wa = settings.whatsapp || import.meta.env.VITE_WHATSAPP_NUMBER;
+  const wa = settings.whatsapp;
 
   return (
     <footer className="site-footer">

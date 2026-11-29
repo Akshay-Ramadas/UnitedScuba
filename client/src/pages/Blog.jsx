@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
+import ClampText from '../components/ClampText.jsx';
 import { Seo } from '../lib/seo.jsx';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
@@ -20,7 +21,7 @@ export default function Blog() {
   return (
     <>
       <Seo title="Scuba & Snorkelling Guides | United Scuba Blog" description="Beginner guides, PADI course explainers and Andaman diving tips." path="/blog" />
-      <PageHero kicker={copy.kicker} title={copy.title} intro={copy.intro} />
+      <PageHero kicker={copy.kicker} title={copy.title} intro={copy.intro} image={copy.heroImage} />
       <section className="section section-dark">
         <div className="container">
           <div className="course-grid">
@@ -34,7 +35,7 @@ export default function Blog() {
                   </div>
                   <div className="course-body">
                     <h3>{p.title}</h3>
-                    <p>{p.excerpt}</p>
+                    <ClampText text={p.excerpt} lines={3} />
                     <span className="course-cta">Read article →</span>
                   </div>
                 </Link>
