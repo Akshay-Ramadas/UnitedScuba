@@ -9,7 +9,8 @@ function heroPixelRatio() {
   return Math.min(window.devicePixelRatio || 1, 1.5);
 }
 
-function createFrameLoader() {
+/* stride 2 = only every second frame is ever downloaded (half the data, used on phones). */
+function createFrameLoader(stride = 1) {
   const images = new Array(TOTAL_FRAMES);
   const state = new Uint8Array(TOTAL_FRAMES);
   let active = 0;
@@ -40,8 +41,8 @@ function createFrameLoader() {
   function pump() {
     if (state[focus] === 0) start(focus);
     for (let step = 1; step < TOTAL_FRAMES && active < FRAME_LOADS; step += 1) {
-      const ahead = focus + step;
-      const behind = focus - step;
+      const ahead = focus + step * stride;
+      const behind = focus - step * stride;
       if (ahead < TOTAL_FRAMES && state[ahead] === 0 && active < FRAME_LOADS) start(ahead);
       if (behind >= 0 && state[behind] === 0 && active < FRAME_LOADS) start(behind);
     }
@@ -78,19 +79,30 @@ export function isMobileHero() {
   return tooNarrow || saveData;
 }
 
-/** Plays the dive frames on their own. Used on phones, where scroll-scrub is off. */
+/* Slow or data-saving connections only get the still first frame, never the 300-frame download. */
+function connectionIsSlow() {
+  const c = navigator.connection;
+  if (!c) return false;
+  return Boolean(c.saveData) || ['slow-2g', '2g', '3g'].includes(c.effectiveType);
+}
+
+/** Plays the dive frames on their own. Used on phones, where scroll-scrub is off.
+ *  The still first frame is painted by CSS straight away; the animation starts once the page is idle. */
 export function playFrameVideo(canvas) {
   if (!canvas) return () => {};
+  if (connectionIsSlow()) return () => {};
   const ctx = canvas.getContext('2d', { alpha: false });
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const frameMs = 50;
-  const loader = createFrameLoader();
+  const STRIDE = 2;
+  const frameMs = 50 * STRIDE;
+  const loader = createFrameLoader(STRIDE);
   let destroyed = false;
   let rafId = 0;
   let index = 0;
   let drawn = -1;
   let last = 0;
-  loader.setFocus(0);
+  let shown = false;
+  canvas.style.opacity = '0'; // keep the CSS poster visible until a real frame is drawn
 
   function resize() {
     const dpr = heroPixelRatio();
@@ -129,7 +141,7 @@ export function playFrameVideo(canvas) {
     if (!reduced) {
       if (!last) last = now;
       if (now - last >= frameMs) {
-        const next = (index + 1) % TOTAL_FRAMES;
+        const next = (index + STRIDE) % TOTAL_FRAMES;
         if (loader.ready(next)) {
           last = now;
           index = next;
@@ -140,18 +152,42 @@ export function playFrameVideo(canvas) {
     if (index !== drawn && loader.ready(index)) {
       draw(loader.images[index]);
       drawn = index;
+      if (!shown) {
+        shown = true;
+        canvas.style.transition = 'opacity 0.4s ease';
+        canvas.style.opacity = '1';
+      }
     }
     rafId = requestAnimationFrame(loop);
   }
 
-  resize();
-  window.addEventListener('resize', resize);
-  rafId = requestAnimationFrame(loop);
+  let started = false;
+  function begin() {
+    if (started || destroyed) return;
+    started = true;
+    loader.setFocus(0);
+    resize();
+    window.addEventListener('resize', resize);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  // Wait for the page (scripts, content, fonts) to finish, then for an idle moment.
+  let idleId = 0;
+  let timerId = 0;
+  const afterLoad = () => {
+    if ('requestIdleCallback' in window) idleId = window.requestIdleCallback(begin, { timeout: 2000 });
+    else timerId = window.setTimeout(begin, 800);
+  };
+  if (document.readyState === 'complete') afterLoad();
+  else window.addEventListener('load', afterLoad, { once: true });
 
   return () => {
     destroyed = true;
     cancelAnimationFrame(rafId);
+    window.removeEventListener('load', afterLoad);
     window.removeEventListener('resize', resize);
+    if (idleId && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+    if (timerId) window.clearTimeout(timerId);
   };
 }
 

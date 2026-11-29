@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import compression from 'compression';
 import rateLimit from 'express-rate-limit';
 import { connectDb } from './db.js';
 import { initCloudinary } from './services/cloudinary.js';
@@ -73,6 +74,7 @@ app.use(
   })
 );
 
+app.use(compression());
 app.use(express.json({ limit: '1mb' }));
 
 const apiLimiter = rateLimit({

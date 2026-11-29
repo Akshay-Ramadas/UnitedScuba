@@ -1,23 +1,23 @@
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ContentProvider, useContent } from './hooks/useContent.jsx';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
-import About from './pages/About.jsx';
-import Courses from './pages/Courses.jsx';
-import CourseDetail from './pages/CourseDetail.jsx';
-import ScubaDiving from './pages/ScubaDiving.jsx';
-import Snorkelling from './pages/Snorkelling.jsx';
-import ActivityDetail from './pages/ActivityDetail.jsx';
-import DiveSites from './pages/DiveSites.jsx';
-import DiveSiteDetail from './pages/DiveSiteDetail.jsx';
-import Gallery from './pages/Gallery.jsx';
-import Blog from './pages/Blog.jsx';
-import BlogPost from './pages/BlogPost.jsx';
-import Contact from './pages/Contact.jsx';
-import BookNow from './pages/BookNow.jsx';
-import Legal from './pages/Legal.jsx';
-import NotFound from './pages/NotFound.jsx';
-import { lazy, Suspense, useEffect } from 'react';
+const About = lazy(() => import('./pages/About.jsx'));
+const Courses = lazy(() => import('./pages/Courses.jsx'));
+const CourseDetail = lazy(() => import('./pages/CourseDetail.jsx'));
+const ScubaDiving = lazy(() => import('./pages/ScubaDiving.jsx'));
+const Snorkelling = lazy(() => import('./pages/Snorkelling.jsx'));
+const ActivityDetail = lazy(() => import('./pages/ActivityDetail.jsx'));
+const DiveSites = lazy(() => import('./pages/DiveSites.jsx'));
+const DiveSiteDetail = lazy(() => import('./pages/DiveSiteDetail.jsx'));
+const Gallery = lazy(() => import('./pages/Gallery.jsx'));
+const Blog = lazy(() => import('./pages/Blog.jsx'));
+const BlogPost = lazy(() => import('./pages/BlogPost.jsx'));
+const Contact = lazy(() => import('./pages/Contact.jsx'));
+const BookNow = lazy(() => import('./pages/BookNow.jsx'));
+const Legal = lazy(() => import('./pages/Legal.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
 
@@ -45,6 +45,7 @@ function Public() {
   return (
     <Layout>
       <Ga4 />
+      <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
@@ -66,6 +67,7 @@ function Public() {
         <Route path="/cancellation" element={<Legal type="cancellation" />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </Layout>
   );
 }
