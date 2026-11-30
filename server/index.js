@@ -25,7 +25,9 @@ const dbReady = connectDb().catch((err) => {
   console.warn('[db] MongoDB unavailable — server will run with built-in default content.');
   console.warn('[db] Reason:', err.message?.split('\n')[0] ?? err.code ?? err);
 });
-if (process.env.VERCEL) await dbReady;
+// No top-level await here: some hosts (Hostinger/LiteSpeed) load this file with require(), which
+// cannot handle it. Serverless (api/index.js) awaits `dbReady` itself.
+export { dbReady };
 
 const app = express();
 app.set('trust proxy', 1);
@@ -153,7 +155,7 @@ app.use((err, _req, res, _next) => {
 export default app;
 
 if (!process.env.VERCEL) {
-  app.listen(port, '0.0.0.0', () => {
+  app.listen(port, () => {
     console.log(`[united-scuba] listening on ${port}`);
   });
 
