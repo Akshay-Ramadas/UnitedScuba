@@ -108,9 +108,13 @@ export async function sendCustomerAcknowledgement(enquiry) {
     <p>If your dates are close, you can also message us on WhatsApp.</p>
     <p>United Scuba</p>
   `;
+  // The "from" address may be a no-mailbox address like no-reply@yourdomain, so route replies
+  // to the real enquiry inbox set in Admin → Settings → Enquiry email.
+  const inbox = await enquiryRecipient();
   return send({
     to: enquiry.email,
     toName: enquiry.name,
+    replyTo: inbox ? { email: inbox, name: process.env.MAILJET_FROM_NAME || 'United Scuba' } : undefined,
     subject: 'We received your United Scuba enquiry',
     text: `Hello ${enquiry.name}, thank you for contacting United Scuba. We have received your enquiry and will reply shortly.`,
     html,

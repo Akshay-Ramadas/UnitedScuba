@@ -106,13 +106,11 @@ const loginLimiter = rateLimit({
 
 app.use('/api', apiLimiter);
 app.use('/api/enquiries', formLimiter);
-app.use('/enquiries', formLimiter);
 app.use('/api/admin/login', loginLimiter);
-app.use('/admin/login', loginLimiter);
+// API routers live under /api only. Mounting them at the site root (e.g. /admin, /courses/:slug)
+// would shadow the website's own pages, so a direct visit or refresh showed raw JSON / "Sign in required".
 app.use('/api/admin', adminRouter);
-app.use('/admin', adminRouter);
 app.use('/api', publicRouter);
-app.use(publicRouter);
 
 app.get('/sitemap.xml', async (_req, res, next) => {
   try {
