@@ -18,12 +18,14 @@ const isProd = process.env.NODE_ENV === 'production';
 const port = Number(process.env.PORT) || 5000;
 
 initCloudinary();
-try {
-  await connectDb();
-} catch (err) {
+// Start connecting right away. On a normal server we begin listening without waiting, so the
+// host's proxy never sees a dead app while the database is slow or unreachable. Routes already
+// fall back to built-in content until the connection is ready. Serverless (Vercel) waits below.
+const dbReady = connectDb().catch((err) => {
   console.warn('[db] MongoDB unavailable — server will run with built-in default content.');
   console.warn('[db] Reason:', err.message?.split('\n')[0] ?? err.code ?? err);
-}
+});
+if (process.env.VERCEL) await dbReady;
 
 const app = express();
 app.set('trust proxy', 1);
@@ -151,7 +153,11 @@ app.use((err, _req, res, _next) => {
 export default app;
 
 if (!process.env.VERCEL) {
-  app.listen(port, () => {
+  app.listen(port, '0.0.0.0', () => {
     console.log(`[united-scuba] listening on ${port}`);
   });
+
+  // Never let a stray error take the whole site down.
+  process.on('unhandledRejection', (reason) => console.error('[unhandledRejection]', reason));
+  process.on('uncaughtException', (err) => console.error('[uncaughtException]', err));
 }
