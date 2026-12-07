@@ -21,6 +21,8 @@ import { PAGE_META, DEFAULT_HOME_TITLE, NOT_FOUND_META } from '../client/src/con
 // Used only if nothing is saved in Admin → Settings → SEO → Google Search Console code.
 const DEFAULT_GOOGLE_VERIFICATION = 'jQ8bGmsphh7Ybd1gXnkPi9yRgHXg4IwLu85m-ZbLxJ4';
 const SNAPSHOT_TTL_MS = 60 * 1000;
+// Landscape 1200 × 630 dive photo (client/public/og-share.jpg) shown when a link is shared.
+const DEFAULT_SHARE_IMAGE = '/og-share.jpg';
 
 /* ── Small cached copy of what is needed to describe each page ── */
 let snap = null;
@@ -128,7 +130,10 @@ function absolute(origin, value) {
 
 function headTags(page, settings, origin) {
   const siteName = settings.companyName || 'United Scuba';
-  const image = absolute(origin, page.image || settings.seoImage || '/assets/sd5.jpg');
+  const chosen = page.image || settings.seoImage || '';
+  const image = absolute(origin, chosen || DEFAULT_SHARE_IMAGE);
+  // Our own 1200 × 630 photo: tell WhatsApp / Facebook its size so they use it on the very first share.
+  const isDefaultImage = !chosen;
   const url = page.path ? `${origin}${page.path === '/' ? '' : page.path}` : '';
   const verification = settings.googleSiteVerification || process.env.GOOGLE_SITE_VERIFICATION || DEFAULT_GOOGLE_VERIFICATION;
   const meta = (attr, name, content) => (content ? `<meta ${attr}="${name}" content="${esc(content)}" />` : '');
@@ -143,6 +148,9 @@ function headTags(page, settings, origin) {
     meta('property', 'og:type', 'website'),
     meta('property', 'og:site_name', siteName),
     meta('property', 'og:image', image),
+    isDefaultImage ? meta('property', 'og:image:width', '1200') : '',
+    isDefaultImage ? meta('property', 'og:image:height', '630') : '',
+    isDefaultImage ? meta('property', 'og:image:alt', `Two scuba divers swimming over the reef, ${siteName}`) : '',
     meta('name', 'twitter:card', image ? 'summary_large_image' : 'summary'),
     meta('name', 'twitter:title', page.title),
     meta('name', 'twitter:description', page.description),

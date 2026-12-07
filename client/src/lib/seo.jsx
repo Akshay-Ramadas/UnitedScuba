@@ -6,7 +6,7 @@ export function Seo({ title, description, path = '', image, jsonLd, noindex = fa
   const { settings } = useContent();
   const site = siteOrigin();
   const url = `${site}${path}`;
-  const share = absoluteUrl(site, image || settings.seoImage || '/assets/sd5.jpg');
+  const share = absoluteUrl(site, image || settings.seoImage || '/og-share.jpg');
   const siteName = settings.companyName || 'United Scuba';
   const serialized = jsonLd ? JSON.stringify(jsonLd) : '';
 

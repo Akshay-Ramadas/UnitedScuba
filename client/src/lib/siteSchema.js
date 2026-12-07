@@ -66,7 +66,7 @@ export function businessJsonLd(settings = {}) {
   const site = siteOrigin();
   const lat = Number(settings.geoLat);
   const lng = Number(settings.geoLng);
-  const image = absoluteUrl(site, settings.seoImage || '/assets/sd5.jpg');
+  const image = absoluteUrl(site, settings.seoImage || '/og-share.jpg');
   const node = {
     '@type': ['LocalBusiness', 'SportsActivityLocation'],
     '@id': `${site}/#business`,
@@ -141,7 +141,7 @@ export function courseJsonLd(course, settings = {}) {
 export function articleJsonLd(post, settings = {}) {
   if (!post) return null;
   const site = siteOrigin();
-  const image = absoluteUrl(site, post.coverImage || settings.seoImage || '/assets/sd5.jpg');
+  const image = absoluteUrl(site, post.coverImage || settings.seoImage || '/og-share.jpg');
   return {
     '@type': 'Article',
     headline: post.title,
