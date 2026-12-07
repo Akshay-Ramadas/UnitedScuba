@@ -4,6 +4,7 @@ import CtaBanner from '../components/CtaBanner.jsx';
 import ClampText from '../components/ClampText.jsx';
 import FaqList from '../components/FaqList.jsx';
 import { Seo } from '../lib/seo.jsx';
+import { PAGE_META } from '../content/pageMeta.js';
 import { faqJsonLd, graphJsonLd } from '../lib/siteSchema.js';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
@@ -15,8 +16,8 @@ export default function Snorkelling() {
   return (
     <>
       <Seo
-        title="Snorkelling in Andaman | United Scuba"
-        description="Shore, boat and deep-sea snorkelling with United Scuba."
+        title={PAGE_META['/snorkelling'].title}
+        description={PAGE_META['/snorkelling'].description}
         path="/snorkelling"
         jsonLd={graphJsonLd(faqJsonLd(faqs.filter((item) => item.page === 'snorkelling')))}
       />

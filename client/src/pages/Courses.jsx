@@ -4,6 +4,7 @@ import CtaBanner from '../components/CtaBanner.jsx';
 import FaqList from '../components/FaqList.jsx';
 import ClampText from '../components/ClampText.jsx';
 import { Seo } from '../lib/seo.jsx';
+import { PAGE_META } from '../content/pageMeta.js';
 import { faqJsonLd, graphJsonLd } from '../lib/siteSchema.js';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
@@ -54,8 +55,8 @@ export default function Courses() {
   return (
     <>
       <Seo
-        title="PADI Scuba Diving Courses | United Scuba"
-        description="Recreational and professional PADI courses with United Scuba in the Andaman Islands."
+        title={PAGE_META['/courses'].title}
+        description={PAGE_META['/courses'].description}
         path="/courses"
         jsonLd={graphJsonLd(faqJsonLd(faqs.filter((item) => item.page === 'courses')))}
       />

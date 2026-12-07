@@ -15,9 +15,49 @@ export function absoluteUrl(site, value) {
   return `${base}${raw.startsWith('/') ? raw : `/${raw}`}`;
 }
 
+/* Google's business data needs hours like "Mo-Su 05:00-15:00", but the admin types plain words such as
+   "Open daily 5:00 AM – 3:00 PM". Convert when we can; when we cannot be sure, leave hours out
+   rather than publish something wrong. */
+const DAY_CODES = { mon: 'Mo', tue: 'Tu', wed: 'We', thu: 'Th', fri: 'Fr', sat: 'Sa', sun: 'Su' };
+
+function to24h(hour, minute, meridiem) {
+  let h = Number(hour);
+  const m = Number(minute || 0);
+  if (meridiem) {
+    const pm = meridiem.toLowerCase().startsWith('p');
+    if (h === 12) h = pm ? 12 : 0;
+    else if (pm) h += 12;
+  }
+  if (h > 24 || m > 59) return '';
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+export function openingHoursSpec(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return undefined;
+  if (/^(Mo|Tu|We|Th|Fr|Sa|Su)\b[\w,\- ]*\d{2}:\d{2}-\d{2}:\d{2}$/.test(raw)) return raw; // already in Google's format
+
+  const times = [];
+  for (const match of raw.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b\.?/gi)) {
+    times.push(to24h(match[1], match[2], match[3]));
+  }
+  if (times.length < 2) {
+    for (const match of raw.matchAll(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g)) times.push(to24h(match[1], match[2]));
+  }
+  if (times.length < 2 || !times[0] || !times[1]) return undefined;
+
+  let days = '';
+  const range = raw.match(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\s*(?:-|–|—|to|through)\s*(mon|tue|wed|thu|fri|sat|sun)[a-z]*/i);
+  if (/\b(daily|every\s*day|7\s*days|all\s*week)\b/i.test(raw)) days = 'Mo-Su';
+  else if (range) days = `${DAY_CODES[range[1].slice(0, 3).toLowerCase()]}-${DAY_CODES[range[2].slice(0, 3).toLowerCase()]}`;
+  if (!days) return undefined;
+
+  return `${days} ${times[0]}-${times[1]}`;
+}
+
 function sameAs(settings) {
   const socials = settings?.socials || {};
-  return [socials.instagram, socials.facebook, socials.youtube, socials.linkedin, settings?.googleMapsReviewUrl, settings?.mapsUrl]
+  return [socials.instagram, socials.facebook, socials.youtube, socials.twitter, socials.linkedin, settings?.googleMapsReviewUrl, settings?.mapsUrl]
     .map((value) => String(value || '').trim())
     .filter(Boolean);
 }
@@ -51,7 +91,7 @@ export function businessJsonLd(settings = {}) {
       latitude: Number.isFinite(lat) && lat !== 0 ? lat : FALLBACK_LAT,
       longitude: Number.isFinite(lng) && lng !== 0 ? lng : FALLBACK_LNG,
     },
-    openingHours: settings.hours || undefined,
+    openingHours: openingHoursSpec(settings.hours),
     hasMap: settings.mapsUrl || undefined,
     areaServed: settings.areaServed || 'Swaraj Dweep (Havelock Island), Andaman and Nicobar Islands, India',
     sameAs: sameAs(settings),

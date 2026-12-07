@@ -78,6 +78,7 @@ const SECTIONS = [
       { name: 'socials.instagram', label: 'Instagram URL' },
       { name: 'socials.facebook', label: 'Facebook URL' },
       { name: 'socials.youtube', label: 'YouTube URL' },
+      { name: 'socials.twitter', label: 'X (Twitter) URL', hint: 'e.g. https://x.com/yourhandle. Leave empty to hide the icon' },
       { name: 'socials.linkedin', label: 'LinkedIn URL' },
     ],
   },

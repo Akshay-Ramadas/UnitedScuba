@@ -6,11 +6,12 @@ import helmet from 'helmet';
 import cors from 'cors';
 import compression from 'compression';
 import rateLimit from 'express-rate-limit';
-import { connectDb } from './db.js';
+import { startDb, waitForDb, mongoReady } from './db.js';
 import { initCloudinary } from './services/cloudinary.js';
 import { publicRouter } from './routes/public.js';
 import { adminRouter } from './routes/admin.js';
 import { buildSitemapUrls, llmsTxt, robotsTxt, sitemapXml } from './seo.js';
+import { createPageHandler } from './prerender.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
@@ -21,10 +22,8 @@ initCloudinary();
 // Start connecting right away. On a normal server we begin listening without waiting, so the
 // host's proxy never sees a dead app while the database is slow or unreachable. Routes already
 // fall back to built-in content until the connection is ready. Serverless (Vercel) waits below.
-const dbReady = connectDb().catch((err) => {
-  console.warn('[db] MongoDB unavailable — server will run with built-in default content.');
-  console.warn('[db] Reason:', err.message?.split('\n')[0] ?? err.code ?? err);
-});
+// startDb() keeps retrying in the background if the first attempt fails.
+const dbReady = startDb();
 // No top-level await here: some hosts (Hostinger/LiteSpeed) load this file with require(), which
 // cannot handle it. Serverless (api/index.js) awaits `dbReady` itself.
 export { dbReady };
@@ -104,6 +103,13 @@ const loginLimiter = rateLimit({
   message: { error: 'Too many login attempts. Please wait and try again.' },
 });
 
+// While the database is still connecting (first visit after the host restarts an idle app), hold API
+// requests for a few seconds instead of answering "Database is not connected" or losing an enquiry.
+app.use('/api', async (req, _res, next) => {
+  if (!mongoReady && req.path !== '/health') await waitForDb(8000);
+  next();
+});
+
 app.use('/api', apiLimiter);
 app.use('/api/enquiries', formLimiter);
 app.use('/api/admin/login', loginLimiter);
@@ -135,13 +141,15 @@ app.get('/llms.txt', async (_req, res, next) => {
 
 app.use(express.static(clientDist, { index: false, maxAge: isProd ? '7d' : 0 }));
 
+const servePage = createPageHandler(clientDist);
+
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api') || req.path === '/google-rating' || req.path === '/content' || req.path === '/health') {
     return res.status(404).json({ error: 'Not found' });
   }
-  res.sendFile(path.join(clientDist, 'index.html'), (err) => {
-    if (err) next();
-  });
+  // Serves the site's HTML with each page's own title / preview tags written in, and a real 404
+  // status for addresses that do not exist (see server/prerender.js).
+  return servePage(req, res, next);
 });
 
 app.use((err, _req, res, _next) => {

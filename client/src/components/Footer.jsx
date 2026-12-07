@@ -14,6 +14,8 @@ function SocialLink({ href, label, children }) {
 export default function Footer() {
   const { settings } = useContent();
   const wa = settings.whatsapp;
+  const xRaw = String(settings.socials?.twitter || '').trim();
+  const xHref = xRaw && !/^https?:\/\//i.test(xRaw) ? `https://${xRaw}` : xRaw;
 
   return (
     <footer className="site-footer">
@@ -30,6 +32,11 @@ export default function Footer() {
             <SocialLink href={settings.socials?.facebook} label="Facebook">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <path d="M14 9h3V6h-3c-1.7 0-3 1.3-3 3v2H8v3h3v7h3v-7h3l1-3h-4V9c0-.6.4-1 1-1z" />
+              </svg>
+            </SocialLink>
+            <SocialLink href={xHref} label="X (Twitter)">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
             </SocialLink>
             <SocialLink href={settings.socials?.linkedin} label="LinkedIn">
@@ -74,9 +81,9 @@ export default function Footer() {
           <p style={{ color: 'var(--text-2)', fontSize: '0.92rem', marginBottom: '0.7rem' }}>
             Sands Marina Resort, Govind Nagar, Beach No. 02, Swaraj Dweep (Havelock Island)
           </p>
-          {settings.phone && <a href={`tel:${settings.phone}`}>{settings.phone}</a>}
           {settings.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
           {settings.hours && <p style={{ color: 'var(--text-3)', fontSize: '0.85rem', marginTop: '0.4rem' }}>{settings.hours}</p>}
+          {settings.phone && <a href={`tel:${settings.phone}`} style={{ marginTop: '0.4rem' }}>{settings.phone}</a>}
         </div>
         <div className="footer-col">
           <h4>Plan your trip</h4>
@@ -89,7 +96,6 @@ export default function Footer() {
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} United Scuba. All rights reserved.</span>
-        <span>{settings.phone && <a href={`tel:${settings.phone}`}>{settings.phone}</a>}</span>
       </div>
     </footer>
   );

@@ -2,6 +2,7 @@ import PageHero from '../components/PageHero.jsx';
 import CtaBanner from '../components/CtaBanner.jsx';
 import FaqList from '../components/FaqList.jsx';
 import { Seo } from '../lib/seo.jsx';
+import { PAGE_META } from '../content/pageMeta.js';
 import { useContent } from '../hooks/useContent.jsx';
 import { lines, pageFields } from '../content/pageCopy.js';
 import { useScrollReveal } from '../hooks/useScrollReveal.jsx';
@@ -22,8 +23,8 @@ export default function About() {
   return (
     <>
       <Seo
-        title="About Us | United Scuba"
-        description="United Scuba Dive Centre, established in 2018 in Swaraj Dweep (Havelock Island), Andaman & Nicobar Islands."
+        title={PAGE_META['/about'].title}
+        description={PAGE_META['/about'].description}
         path="/about"
       />
       <PageHero kicker={copy.kicker} title={copy.title} intro={copy.intro} image={copy.heroImage} />

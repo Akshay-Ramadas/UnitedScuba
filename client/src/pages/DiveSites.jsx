@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import ClampText from '../components/ClampText.jsx';
 import { Seo } from '../lib/seo.jsx';
+import { PAGE_META } from '../content/pageMeta.js';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
 
@@ -11,8 +12,8 @@ export default function DiveSites() {
   return (
     <>
       <Seo
-        title="Dive sites | United Scuba"
-        description="Reefs and boat dives around Swaraj Dweep with United Scuba."
+        title={PAGE_META['/dive-sites'].title}
+        description={PAGE_META['/dive-sites'].description}
         path="/dive-sites"
       />
       <PageHero

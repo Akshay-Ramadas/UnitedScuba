@@ -162,6 +162,9 @@ async function deliverEnquiryMail(enquiry) {
       console.error(`[mail] ${who} email failed:`, result.reason?.message || result.reason);
     }
   });
+  // True only if the business inbox really received it (not skipped, not rejected).
+  const admin = results[0];
+  return admin.status === 'fulfilled' && !admin.value?.skipped;
 }
 
 publicRouter.post('/enquiries', validate(enquirySchema), async (req, res, next) => {
@@ -174,8 +177,16 @@ publicRouter.post('/enquiries', validate(enquirySchema), async (req, res, next) 
     delete payload.website;
 
     if (!mongoReady) {
-      console.warn('[enquiry] Saved to log only (no database):', payload.email);
-      await deliverEnquiryMail(payload);
+      // The API gate already waited for the database. If a database is configured but still not
+      // reachable, do not pretend the enquiry was saved: keep a copy in the server log, try to email
+      // it, and only tell the guest "sent" if the business inbox actually got it.
+      console.error('[enquiry] DATABASE NOT READY — enquiry kept in log only:', JSON.stringify(payload));
+      const mailed = await deliverEnquiryMail(payload);
+      if (!mailed && process.env.MONGODB_URI) {
+        return res.status(503).json({
+          error: 'We could not save your enquiry just now. Please try again in a minute, or message us on WhatsApp.',
+        });
+      }
       return res.status(201).json({ ok: true, stored: false });
     }
 

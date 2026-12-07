@@ -1,5 +1,6 @@
 import PageHero from '../components/PageHero.jsx';
 import { Seo } from '../lib/seo.jsx';
+import { PAGE_META } from '../content/pageMeta.js';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
 import { waLink } from '../lib/api.js';
@@ -69,8 +70,8 @@ export default function Contact() {
   return (
     <>
       <Seo
-        title="Contact United Scuba | Havelock Island Dive Centre"
-        description="Reach United Scuba at Sands Marina Resort, Havelock Island. Call, WhatsApp, email or send an enquiry to plan your Andaman diving trip."
+        title={PAGE_META['/contact'].title}
+        description={PAGE_META['/contact'].description}
         path="/contact"
       />
 

@@ -3,6 +3,7 @@ import PageHero from '../components/PageHero.jsx';
 import FaqList from '../components/FaqList.jsx';
 import ClampText from '../components/ClampText.jsx';
 import { Seo } from '../lib/seo.jsx';
+import { PAGE_META } from '../content/pageMeta.js';
 import { faqJsonLd, graphJsonLd } from '../lib/siteSchema.js';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
@@ -78,8 +79,8 @@ export default function ScubaDiving() {
   return (
     <>
       <Seo
-        title="Scuba Diving in Andaman | United Scuba"
-        description="Scuba diving and snorkelling with United Scuba in the Andaman Islands."
+        title={PAGE_META['/scuba-diving'].title}
+        description={PAGE_META['/scuba-diving'].description}
         path="/scuba-diving"
         jsonLd={graphJsonLd(faqJsonLd(faqs.filter((item) => item.page === 'scuba')))}
       />

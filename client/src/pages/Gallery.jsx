@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import PageHero from '../components/PageHero.jsx';
 import { Seo } from '../lib/seo.jsx';
+import { PAGE_META } from '../content/pageMeta.js';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
 
@@ -36,8 +37,8 @@ export default function Gallery() {
   return (
     <>
       <Seo
-        title="Gallery | United Scuba"
-        description="Scuba, snorkelling and training photos from United Scuba."
+        title={PAGE_META['/gallery'].title}
+        description={PAGE_META['/gallery'].description}
         path="/gallery"
       />
       <PageHero

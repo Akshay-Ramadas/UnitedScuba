@@ -55,17 +55,18 @@ function HeroActions() {
   );
 }
 
-function MobileHero({ scene }) {
+function MobileHero({ scene, seoHeading }) {
   const canvasRef = useRef(null);
 
   useEffect(() => playFrameVideo(canvasRef.current), []);
 
   return (
     <section className="hero-mobile" id="hero">
+      <h1 className="seo-h1">{seoHeading}</h1>
       <canvas ref={canvasRef} className="hero-mobile-canvas" aria-hidden />
       <div className="hero-mobile-inner">
         <p className="hero-kicker">{scene.kicker}</p>
-        <h1>{scene.title}</h1>
+        <h2>{scene.title}</h2>
         <p className="hero-lead">{scene.lead}</p>
         <HeroActions />
       </div>
@@ -98,12 +99,15 @@ export default function HeroDescent() {
     return initHero(rootRef.current, setActive);
   }, [mobile]);
 
-  if (mobile) return <MobileHero scene={mobileScene} />;
+  const seoHeading = copy.seoHeading;
+
+  if (mobile) return <MobileHero scene={mobileScene} seoHeading={seoHeading} />;
 
   return (
     <div className="hero-root" ref={rootRef}>
       <section id="hero" className="hero-scroll-container">
         <div className="hero-sticky-viewport">
+          <h1 className="seo-h1">{seoHeading}</h1>
           <canvas id="video-canvas" />
           <div className="vignette-overlay" />
           <div className="depth-tint-overlay" id="depth-tint" />
@@ -113,7 +117,7 @@ export default function HeroDescent() {
               {scenes.map((scene, idx) => (
                 <article className={`scene-card${idx === active ? ' active' : ''}`} data-scene={idx} key={scene.id}>
                   <p className="hero-kicker">{scene.kicker}</p>
-                  <h1 className="scene-title">{scene.title}</h1>
+                  <h2 className="scene-title">{scene.title}</h2>
                   <p className="hero-lead">{scene.lead}</p>
                 </article>
               ))}

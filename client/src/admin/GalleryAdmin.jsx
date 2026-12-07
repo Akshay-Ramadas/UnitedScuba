@@ -97,7 +97,7 @@ export default function GalleryAdmin() {
         createTemplate={{ url: '', alt: '', category: 'scuba', featured: false }}
         fields={[
           { name: 'url',       label: 'Image', type: 'image' },
-          { name: 'alt',       label: 'Alt text',       hint: 'short description for accessibility & SEO' },
+          { name: 'alt',       label: 'Description',    type: 'textarea', hint: 'what the photo shows. Used as the image description for Google and screen readers' },
           { name: 'publicId',  label: 'Cloudinary public ID', hint: 'filled automatically on upload' },
           { name: 'category',  label: 'Category', type: 'select', options: ['scuba', 'snorkelling', 'marine', 'courses', 'customers', 'boat', 'video'] },
           { name: 'sortOrder', label: 'Sort order', hint: 'Lower numbers come first. Only the first six appear on the home page.' },

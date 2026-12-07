@@ -1,6 +1,7 @@
 import PageHero from '../components/PageHero.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
 import { Seo } from '../lib/seo.jsx';
+import { PAGE_META } from '../content/pageMeta.js';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
 import { waLink } from '../lib/api.js';
@@ -11,8 +12,8 @@ export default function BookNow() {
   return (
     <>
       <Seo
-        title="Book Now | United Scuba"
-        description="Enquire to book scuba diving, snorkelling or a PADI course with United Scuba."
+        title={PAGE_META['/book-now'].title}
+        description={PAGE_META['/book-now'].description}
         path="/book-now"
       />
       <PageHero

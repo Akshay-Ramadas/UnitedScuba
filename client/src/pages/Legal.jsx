@@ -2,16 +2,18 @@ import PageHero from '../components/PageHero.jsx';
 import { Seo } from '../lib/seo.jsx';
 import { useContent } from '../hooks/useContent.jsx';
 import { pageFields } from '../content/pageCopy.js';
+import { PAGE_META } from '../content/pageMeta.js';
 
 const META = {
-  privacy: ['Privacy Policy', '/privacy', 'How United Scuba handles enquiry and booking information.'],
-  terms: ['Terms & Conditions', '/terms', 'Participation, fitness and booking terms for United Scuba.'],
-  cancellation: ['Cancellation / Refund Policy', '/cancellation', 'How changes, weather and cancellations are handled.'],
+  privacy: ['Privacy Policy', '/privacy'],
+  terms: ['Terms & Conditions', '/terms'],
+  cancellation: ['Cancellation / Refund Policy', '/cancellation'],
 };
 
 export default function Legal({ type }) {
   const { settings } = useContent();
-  const [, path, desc] = META[type];
+  const [, path] = META[type];
+  const desc = PAGE_META[path].description;
   const copy = pageFields(settings, type);
   const paragraphs = String(copy.body || 'This page will be updated with the dive centre’s final legal copy.').split('\n').map((line) => line.trim()).filter(Boolean);
   return (

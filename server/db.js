@@ -23,6 +23,43 @@ import { buildSeoDescription } from './services/seoText.js';
 
 export let mongoReady = false;
 
+/* Requests that arrive while the database is still connecting (for example the first visit after the
+   host restarts an idle app) wait here instead of failing or being stored nowhere. */
+const waiters = new Set();
+
+function setReady(value) {
+  mongoReady = value;
+  if (value) {
+    for (const wake of waiters) wake(true);
+    waiters.clear();
+  }
+}
+
+export function waitForDb(ms = 8000) {
+  if (mongoReady) return Promise.resolve(true);
+  if (!process.env.MONGODB_URI) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const wake = (ok) => { clearTimeout(timer); waiters.delete(wake); resolve(ok); };
+    const timer = setTimeout(() => wake(false), ms);
+    waiters.add(wake);
+  });
+}
+
+let listening = false;
+function watchConnection() {
+  if (listening) return;
+  listening = true;
+  const conn = mongoose.connection;
+  conn.on('connected', () => setReady(true));
+  conn.on('reconnected', () => setReady(true));
+  conn.on('disconnected', () => {
+    if (!mongoReady) return;
+    mongoReady = false;
+    console.warn('[db] MongoDB disconnected — waiting for the driver to reconnect');
+  });
+  conn.on('error', (err) => console.error('[db] MongoDB error:', err?.message || err));
+}
+
 export async function connectDb() {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
@@ -31,15 +68,46 @@ export async function connectDb() {
   }
 
   mongoose.set('strictQuery', true);
+  watchConnection();
   await mongoose.connect(uri, {
     serverSelectionTimeoutMS: 8000,   // fail fast in dev
     tls: true,
     tlsAllowInvalidCertificates: false,
   });
-  mongoReady = true;
+  setReady(true);
   console.log('[db] Connected to MongoDB');
   await seedIfEmpty();
   return true;
+}
+
+/* Starts the connection and never gives up: if the first attempt fails (network blip, Atlas busy),
+   it keeps retrying in the background so the site does not stay on built-in content until a restart. */
+let retryTimer = null;
+let attempts = 0;
+function scheduleRetry() {
+  if (retryTimer) return;
+  attempts += 1;
+  const delay = Math.min(30000, 3000 * attempts);
+  retryTimer = setTimeout(async () => {
+    retryTimer = null;
+    try {
+      await connectDb();
+    } catch (err) {
+      console.warn('[db] Retry failed:', err.message?.split('\n')[0] ?? err);
+      scheduleRetry();
+    }
+  }, delay);
+}
+
+export async function startDb() {
+  try {
+    return await connectDb();
+  } catch (err) {
+    console.warn('[db] MongoDB unavailable — retrying in the background; built-in content is used meanwhile.');
+    console.warn('[db] Reason:', err.message?.split('\n')[0] ?? err.code ?? err);
+    scheduleRetry();
+    return false;
+  }
 }
 
 export async function seedIfEmpty() {
@@ -72,7 +140,21 @@ export async function seedIfEmpty() {
   await migrateCoursePlans();
   await migrateDiveGroups();
   await syncDiveSiteSeo();
+  await removeJunkSettings();
   console.log('[db] Seed check complete');
+}
+
+/* A stray test value ("ASASS.COM") had been saved as the Twitter link. Blank it (the field itself stays,
+   editable in Admin → Settings → Social & analytics). Only that exact junk value is touched, so a real
+   link added later is never changed. Safe to repeat. */
+async function removeJunkSettings() {
+  const settings = await Settings.findOne({ key: 'site' });
+  const twitter = String(settings?.socials?.twitter || '').trim();
+  if (!twitter || !/asass\.com/i.test(twitter)) return;
+  settings.socials.twitter = '';
+  settings.markModified('socials');
+  await settings.save();
+  console.log('[db] Blanked the junk Twitter value in settings');
 }
 
 /* Dive sites have no SEO fields in the admin form, so keep them in step with Name / Short line.

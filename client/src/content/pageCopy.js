@@ -4,6 +4,7 @@ export const PAGE_CONTENT = [
     title: 'Hero',
     hint: 'Phone screen, then the three desktop scroll chapters. Label 24, heading 40, description 140 characters.',
     fields: [
+      { name: 'seoHeading', label: 'Main page heading for Google', max: 70, hint: 'The one H1 of the home page. Search engines read it; it is not drawn on the screen.', default: 'Scuba diving in Havelock, Andaman Islands | United Scuba' },
       { name: 'phoneKicker', label: 'Phone label', max: 24, default: 'UNITED SCUBA' },
       { name: 'phoneTitle', label: 'Phone heading', max: 40, default: 'See Andaman from underwater.' },
       { name: 'phoneLead', label: 'Phone description', type: 'textarea', max: 140, default: 'Try scuba, snorkel a reef, or begin a PADI course from Beach No. 02. We explain it first, stay with you, and choose calm water for the day.' },
